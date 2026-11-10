@@ -1,8 +1,11 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
+import Header from '../Components/Header'
 
 function Cart() {
   return (
+    <>
+    <Header />
     <div style={{height:"50vh"}} className='container my-5'>
       <h1 className='pt-5 text-primary fw-bold'>Cart</h1>
       <div className='row'>
@@ -32,7 +35,8 @@ function Cart() {
 
                   </div>
                 </td>
-                <td></td>
+                <td>$ 30</td>
+                <td cltext-danger fs-1 fw-bold>X</td>
               </tr>
             </tbody>
           </table>
@@ -52,6 +56,7 @@ function Cart() {
 
       </div>
     </div>
+    </>
   )
 }
 

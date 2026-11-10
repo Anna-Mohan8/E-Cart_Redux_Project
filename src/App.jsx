@@ -7,10 +7,6 @@ import Wishlist from './Pages/Wishlist'
 import Cart from './Pages/Cart'
 import PageNotFound from './Pages/PageNotFound'
 import Footer from './Components/Footer'
-import Header from './Components/Header'
-
-
-
 
 
 function App() {
@@ -19,7 +15,7 @@ function App() {
   return (
    
     <>
-    <Header/>
+  
       <Routes>
         <Route path='/' element={<Products/>} />
         <Route path='/products/:id' element={<View/>} />

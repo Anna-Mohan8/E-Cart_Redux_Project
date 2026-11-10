@@ -7,13 +7,17 @@ import Container from 'react-bootstrap/Container';
 import Nav from 'react-bootstrap/Nav';
 import Navbar from 'react-bootstrap/Navbar';
 import { Link } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import {searchProduct} from '../redux/slices/productSlice';
 
 
 
 
 
 
-function Header() {
+function Header({insideProduct}) {
+  const userWishlist = useSelector(state=>state.wishlistReducer)
+  const dispatch = useDispatch()
   return (
     <Navbar expand="lg" className="bg-primary fixed-top">
       <Container>
@@ -22,10 +26,11 @@ function Header() {
         <Navbar.Toggle aria-controls="basic-navbar-nav" />
         <Navbar.Collapse id="basic-navbar-nav">
           <Nav className="ms-auto">
-           <Nav.Item>
-            <input type='text' className='form-control' placeholder='Search products' />
-           </Nav.Item>
-           <Link to={"/wishlist"} className='text-light text-decoration-none fw-bold ms-5'><FontAwesomeIcon icon={faHeart} className='btn btn-danger me-2' />Wishlist <Badge pill bg="secondary">10</Badge></Link>
+
+           { insideProduct && <Nav.Item>
+            <input onChange={e=>dispatch(searchProduct(e.target.value))} type='text' className='form-control' placeholder='Search products' />
+           </Nav.Item>}
+           <Link to={"/wishlist"} className='text-light text-decoration-none fw-bold ms-5'><FontAwesomeIcon icon={faHeart} className='btn btn-danger me-2' />Wishlist <Badge pill bg="secondary">{userWishlist?.length}</Badge></Link>
            <Link to={"/cart"} className='text-light text-decoration-none fw-bold ms-5'><FontAwesomeIcon icon={faCartShopping} className='btn btn-success me-2' />Cart <Badge pill bg="secondary">10</Badge></Link>
            
           </Nav>
