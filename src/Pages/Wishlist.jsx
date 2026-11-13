@@ -3,13 +3,36 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import React from 'react'
 import Card from 'react-bootstrap/Card';
 import Header from '../Components/Header'
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
+import { removeWishlistItem } from '../redux/slices/wishlistSlice';
+import Swal from 'sweetalert2'
+import { addCart } from '../redux/slices/cartSlice'
+import { Link } from 'react-router-dom';
+
+
  
 
 
 
 function Wishlist() {
   const userWishlist = useSelector(state=>state.wishlistReducer)
+  const dispatch = useDispatch()
+ const userCart=  useSelector(state=>state.CartReducer)
+  
+  const handleCart = (product) => {
+      // check the product already in the Cart
+      const existingItem = userCart?.find(item=>item.id==product?.id)
+     dispatch(addCart(product))
+     dispatch(removeWishlistItem(product.id))
+     Swal.fire({
+      title:"Success",
+      text: existingItem? `${existingItem.title} quantity incremented` : "Product added to cart",
+      icon : "success",
+      confirmButtonText: "Ok"
+     })
+    }
+
+
   return (
     <>
     <Header />
@@ -17,20 +40,20 @@ function Wishlist() {
      {userWishlist?.length>0 ?
         <>
             <h1 className='pt-5 text-primary fw-bold'>Wishlist</h1>
-        <div className="row pt-5">
+        <div className="row pt-5 ">
         {/* Duplicate column according to products */}
         {
           userWishlist?.map(item=>(
-             <div className="col-3">
+             <div className="col-3 d-flex">
               
             {/*cards */}
-      <Card className='shadow p-2' >
+      <Card className='shadow p-2 w-100 ' >
       <Card.Img style={{height:"250px"}} variant="top" src={item?.thumbnail} />
       <Card.Body className='text-center'>
         <Card.Title>{item?.title}</Card.Title>
         <div className='d-flex justify-content-evenly'>
-          <button className='btn text-danger fs-4'><FontAwesomeIcon icon={faHeartCircleXmark} /></button>
-          <button className='btn text-success fs-4'><FontAwesomeIcon icon={faCartShopping} /></button>
+          <button onClick={()=>dispatch(removeWishlistItem(item?.id))} className='btn text-danger fs-4'><FontAwesomeIcon icon={faHeartCircleXmark} /></button>
+          <button onClick={()=>handleCart(item)} className='btn text-success fs-4'><FontAwesomeIcon icon={faCartShopping} /></button>
 
         </div>
       

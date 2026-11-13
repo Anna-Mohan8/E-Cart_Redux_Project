@@ -20,7 +20,7 @@ const productSlice = createSlice({
     reducers:{
         // /define only synchronous actions
         searchProduct:(state,action)=>{
-          state.allProducts=  state.dummyAllProducts.filter(item=>item.title.toLowerCase().includes(action.payload.toLowerCase))
+          state.allProducts =  state.dummyAllProducts.filter(item=>item.title.toLowerCase().includes(action.payload.toLowerCase()))
         }
 
     },

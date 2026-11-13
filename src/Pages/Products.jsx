@@ -16,7 +16,6 @@ function Products() {
 
   const dispatch = useDispatch()
   // Pagination simple logic
-
   const [currentPage,setCurrentPage] = useState(1)
   const productPerPage= 8
   const totalPages = Math.ceil(allProducts?.length/productPerPage)
@@ -45,10 +44,11 @@ function Products() {
       loading ?
       <div className='text-center py-5 fw-bolder'>Loading...</div>
       :
+      
        <div className="row pt-5">
         {/* Duplicate column according to products */}
         {
-           allProducts.length>0?
+           allProducts.length>0 ?
            visibleProductArray.map(product=>(
 
              <div key={product?.id} className="col-3">
@@ -64,11 +64,13 @@ function Products() {
 
         </div>
            ))
+          
         :
 
         <div className='fw-bolder'>No products Found</div>
            }
       </div>
+    
      }
    
     <div className='text-center my-5 fs-2 fw-bolder'>

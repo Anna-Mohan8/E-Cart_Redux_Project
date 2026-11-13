@@ -17,6 +17,7 @@ import {searchProduct} from '../redux/slices/productSlice';
 
 function Header({insideProduct}) {
   const userWishlist = useSelector(state=>state.wishlistReducer)
+  const userCart = useSelector(state=>state.cartReducer)
   const dispatch = useDispatch()
   return (
     <Navbar expand="lg" className="bg-primary fixed-top">
@@ -27,11 +28,11 @@ function Header({insideProduct}) {
         <Navbar.Collapse id="basic-navbar-nav">
           <Nav className="ms-auto">
 
-           { insideProduct && <Nav.Item>
+           {insideProduct && <Nav.Item>
             <input onChange={e=>dispatch(searchProduct(e.target.value))} type='text' className='form-control' placeholder='Search products' />
            </Nav.Item>}
            <Link to={"/wishlist"} className='text-light text-decoration-none fw-bold ms-5'><FontAwesomeIcon icon={faHeart} className='btn btn-danger me-2' />Wishlist <Badge pill bg="secondary">{userWishlist?.length}</Badge></Link>
-           <Link to={"/cart"} className='text-light text-decoration-none fw-bold ms-5'><FontAwesomeIcon icon={faCartShopping} className='btn btn-success me-2' />Cart <Badge pill bg="secondary">10</Badge></Link>
+           <Link to={"/cart"} className='text-light text-decoration-none fw-bold ms-5'><FontAwesomeIcon icon={faCartShopping} className='btn btn-success me-2' />Cart <Badge pill bg="secondary">{userCart?.length}</Badge></Link>
            
           </Nav>
         </Navbar.Collapse>

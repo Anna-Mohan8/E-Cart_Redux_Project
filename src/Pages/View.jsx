@@ -6,6 +6,8 @@ import { useParams } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import Swal from 'sweetalert2'
 import { addToWishlist } from '../redux/slices/wishlistSlice'
+import { addCart } from '../redux/slices/cartSlice'
+
 
 
 
@@ -16,6 +18,7 @@ function View() {
   const {allProducts} = useSelector(state=>state.productReducer)
   const [product,setProduct] = useState({})
   const userWishlist = useSelector(state=>state.wishlistReducer)
+  const userCart = useSelector(state=>state.CartReducer)
   const dispatch = useDispatch()
   console.log(userWishlist);
   
@@ -27,7 +30,7 @@ function View() {
 
   const handleWishlist = () => {
     // check the product already in the wishlist
-    const existingItem = userWishlist?.find(item=>item.id==product.id)
+    const existingItem = userWishlist?.find(item=>item.id==product?.id)
     if (existingItem) {
       Swal.fire({
         title: "sorry",
@@ -41,6 +44,17 @@ function View() {
     }
   }
 
+  const handleCart = () => {
+    // check the product already in the Cart
+    const existingItem = userCart?.find(item=>item.id==product?.id)
+   dispatch(addCart(product))
+   Swal.fire({
+    title:"Success",
+    text: existingItem? `${existingItem.title} quantity incremented` : "Product added to cart",
+    icon : "success",
+    confirmButtonText: "Ok"
+   })
+  }
   
   
   return (
@@ -53,7 +67,7 @@ function View() {
           
           <div className='d-flex justify-content-evenly mt-5'>
             <button onClick={handleWishlist} className='btn btn-info'>ADD TO WISHLIST</button>
-            <button className='btn btn-success'>ADD TO CART</button>
+            <button onClick={handleCart} className='btn btn-success'>ADD TO CART</button>
 
           </div>
 
