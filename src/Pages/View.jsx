@@ -1,99 +1,135 @@
-import { faStar } from '@fortawesome/free-regular-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import React, { useEffect, useState } from 'react'
-import Header from '../Components/Header'
-import { useParams } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
-import Swal from 'sweetalert2'
-import { addToWishlist } from '../redux/slices/wishlistSlice'
-import { addCart } from '../redux/slices/cartSlice'
-
-
-
-
+import Header from '../Components/Header'
+import { deleteEmployee, getAllEmployees } from '../Redux/Slices/employeeSlice'
+import { removeFromFavourites } from '../Redux/Slices/favouriteSlice'
+import { removeFromTeam } from '../Redux/Slices/teamSlice'
 
 function View() {
-  const {id} = useParams()
-  console.log(id);
-  const {allProducts} = useSelector(state=>state.productReducer)
-  const [product,setProduct] = useState({})
-  const userWishlist = useSelector(state=>state.wishlistReducer)
-  const userCart = useSelector(state=>state.CartReducer)
+  const { id } = useParams()
+  const navigate = useNavigate()
   const dispatch = useDispatch()
-  console.log(userWishlist);
-  
 
-  useEffect(()=> {
-    setProduct( allProducts?.find(item=>item.id==id))
-  },[])
-  // console.log(product);
+  const { allEmployees, fetched } = useSelector(state => state.employeeReducer)
+  const employee = allEmployees.find(item => item.id == id)
 
-  const handleWishlist = () => {
-    // check the product already in the wishlist
-    const existingItem = userWishlist?.find(item=>item.id==product?.id)
-    if (existingItem) {
-      Swal.fire({
-        title: "sorry",
-        text: "I will close in 2 seconds",
-        icon : "error",
-        confirmButtonText:"OK"
-      })
-
-    }else{
-      dispatch(addToWishlist(product))
+  useEffect(() => {
+    if (!fetched) {
+      dispatch(getAllEmployees())
     }
+  }, [fetched, dispatch])
+
+  const handleDelete = () => {
+    dispatch(deleteEmployee(employee.id))
+    dispatch(removeFromFavourites(employee.id))
+    dispatch(removeFromTeam(employee.id))
+    navigate("/")
   }
 
-  const handleCart = () => {
-    // check the product already in the Cart
-    const existingItem = userCart?.find(item=>item.id==product?.id)
-   dispatch(addCart(product))
-   Swal.fire({
-    title:"Success",
-    text: existingItem? `${existingItem.title} quantity incremented` : "Product added to cart",
-    icon : "success",
-    confirmButtonText: "Ok"
-   })
+  if (!employee) {
+    return (
+      <>
+        <Header />
+        <div className="container my-5 text-center">
+          <h3 className="fw-bold">Candidate not found</h3>
+          <Link to="/" className="btn btn-outline-primary mt-3 text-decoration-none">
+            Back to Candidates
+          </Link>
+        </div>
+      </>
+    )
   }
-  
-  
+
   return (
     <>
-    <Header />
-    <div className='container my-5 pt-5'>
-      <div  className='row align-items-center'>
-        <div className="col-lg-6 text-center">
-          <img  className='img-fluid' src={product?.thumbnail} alt="product" />
-          
-          <div className='d-flex justify-content-evenly mt-5'>
-            <button onClick={handleWishlist} className='btn btn-info'>ADD TO WISHLIST</button>
-            <button onClick={handleCart} className='btn btn-success'>ADD TO CART</button>
+      <Header />
+
+      <div className="container my-4">
+
+        <div className="mb-4">
+          <Link to="/" className="btn btn-outline-secondary text-decoration-none">
+            Back to Candidates
+          </Link>
+        </div>
+
+        <div className="card shadow-sm border-0">
+          <div className="card-body p-4">
+
+            <h2 className="fw-bold text-primary">
+              {employee.firstName} {employee.lastName}
+            </h2>
+
+            <p className="fs-3 mb-3">
+              {employee.company?.department || "General"}
+            </p>
+
+            <hr />
+
+           <div className="row">
+
+  <div className="col-md-6">
+    <p>Age: {employee.age || "N/A"}</p>
+    <p>Email: {employee.email || "N/A"}</p>
+    <p>Phone: {employee.phone || "N/A"}</p>
+
+    {employee.qualification && (
+      <p>Qualification: {employee.qualification}</p>
+    )}
+
+    {employee.gender && employee.gender !== "N/A" && (
+      <p>Gender: {employee.gender}</p>
+    )}
+  </div>
+
+  <div className="col-md-6">
+    <p>Job Field: {employee.company?.department || "N/A"}</p>
+
+    {employee.skills && (
+      <p>Skills: {employee.skills}</p>
+    )}
+
+    {employee.experience && (
+      <p>Experience: {employee.experience}</p>
+    )}
+
+    {employee.address?.address && employee.address.address !== "N/A" && (
+      <p>
+        Address: {[
+          employee.address.address,
+          employee.address.city,
+          employee.address.state,
+          employee.address.country
+        ].filter(item => item).join(", ")}
+      </p>
+    )}
+  </div>
+
+</div>
+
+            <hr />
+
+            <div className="d-flex gap-3 mt-3">
+
+              <Link
+                to={`/edit/${employee.id}`}
+                className="btn btn-success"
+              >
+                Edit
+              </Link>
+
+              <button
+                onClick={handleDelete}
+                className="btn-solid btn-danger"
+              >
+                Delete
+              </button>
+
+            </div>
 
           </div>
-
         </div>
-        <div className="col-lg-6">
-          <h3 className='fw-bold'>{product?.title}</h3>
-          <h2 className='fw-bold'>${product?.price}</h2>
-          <h4 className='fw-bold'>Category :{product?.category}</h4>
-           <h4 className='fw-bold'>Brand :{product?.brand}</h4>
-          <h4 className='fw-bold'>Description :{product?.description}</h4>
-          <h5 className='fw-bold'>Client Reviews</h5>
-          {
-            product?.reviews?.map((item,index)=>(
-              <div key={index} className='border rounded p-2 shadow my-5'>
-                <p><span className='fw-bolder '>Name : {item?.reviewerName} </span> {item?.comment}  </p>
-                <p>Rating : {item?.rating} <FontAwesomeIcon icon={faStar} className='text-warning' /></p>
-
-              </div>
-            ))
-          }
-
-        </div>
-
       </div>
-      
-    </div>
     </>
   )
 }

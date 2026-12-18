@@ -1,43 +1,64 @@
-import React from 'react'
-import { faHeart } from '@fortawesome/free-regular-svg-icons';
-import { faCartShopping, faTruckFast } from '@fortawesome/free-solid-svg-icons';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import Badge  from 'react-bootstrap/Badge';
-import Container from 'react-bootstrap/Container';
-import Nav from 'react-bootstrap/Nav';
-import Navbar from 'react-bootstrap/Navbar';
-import { Link } from 'react-router-dom';
-import { useDispatch, useSelector } from 'react-redux';
-import {searchProduct} from '../redux/slices/productSlice';
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { useDispatch, useSelector } from 'react-redux'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faHeart } from '@fortawesome/free-regular-svg-icons'
+import { faUsers, faPeopleGroup } from '@fortawesome/free-solid-svg-icons'
+import { searchEmployee } from '../Redux/Slices/employeeSlice'
 
-
-
-
-
-
-function Header({insideProduct}) {
-  const userWishlist = useSelector(state=>state.wishlistReducer)
-  const userCart = useSelector(state=>state.cartReducer)
+function Header({ insideEmployees }) {
+  const userFavourites = useSelector(state => state.favouriteReducer)
+  const userTeam = useSelector(state => state.teamReducer)
   const dispatch = useDispatch()
-  return (
-    <Navbar expand="lg" className="bg-primary fixed-top">
-      <Container>
-        <Navbar.Brand><Link to={"/"} className='text-light text-decoration-none fw-bold '> <FontAwesomeIcon icon={faTruckFast} className='me-2' />
-        E-Cart</Link></Navbar.Brand>
-        <Navbar.Toggle aria-controls="basic-navbar-nav" />
-        <Navbar.Collapse id="basic-navbar-nav">
-          <Nav className="ms-auto">
+  const [menuOpen, setMenuOpen] = useState(false)
 
-           {insideProduct && <Nav.Item>
-            <input onChange={e=>dispatch(searchProduct(e.target.value))} type='text' className='form-control' placeholder='Search products' />
-           </Nav.Item>}
-           <Link to={"/wishlist"} className='text-light text-decoration-none fw-bold ms-5'><FontAwesomeIcon icon={faHeart} className='btn btn-danger me-2' />Wishlist <Badge pill bg="secondary">{userWishlist?.length}</Badge></Link>
-           <Link to={"/cart"} className='text-light text-decoration-none fw-bold ms-5'><FontAwesomeIcon icon={faCartShopping} className='btn btn-success me-2' />Cart <Badge pill bg="secondary">{userCart?.length}</Badge></Link>
-           
-          </Nav>
-        </Navbar.Collapse>
-      </Container>
-    </Navbar>
+  return (
+    <nav className="navbar navbar-expand-lg bg-primary sticky-top shadow-sm">
+      <div className="container">
+
+        <Link to="/" className="navbar-brand text-white text-decoration-none fw-bold fs-4">
+          <FontAwesomeIcon icon={faUsers} className="me-2" />
+          Nexora
+        </Link>
+
+        <button
+          type="button"
+          className="navbar-toggler"
+          onClick={() => setMenuOpen(!menuOpen)}
+          aria-label="Toggle navigation"
+        >
+          <span className="navbar-toggler-icon"></span>
+        </button>
+
+        <div className={`${menuOpen ? 'd-flex' : 'd-none'} d-lg-flex gap-3`}>
+
+          <div className="navbar-nav align-items-lg-center gap-3">
+
+            {insideEmployees && (
+              <input
+                type="text"
+                className="form-control"
+                placeholder="Search Candidates"
+                onChange={e => dispatch(searchEmployee(e.target.value))}
+              />
+            )}
+
+            <Link to="/favourites" className="nav-link text-white fw-bold d-flex align-items-center gap-2 text-nowrap">
+              <FontAwesomeIcon icon={faHeart} className="text-danger" />
+              <span>Reserve</span>
+              <span className="badge rounded-pill bg-secondary">{userFavourites?.length}</span>
+            </Link>
+
+            <Link to="/team" className="nav-link text-white fw-bold d-flex align-items-center gap-2 text-nowrap">
+              <FontAwesomeIcon icon={faPeopleGroup} className="text-info" />
+              <span>My Team</span>
+              <span className="badge rounded-pill bg-secondary">{userTeam?.length}</span>
+            </Link>
+
+          </div>
+        </div>
+      </div>
+    </nav>
   )
 }
 

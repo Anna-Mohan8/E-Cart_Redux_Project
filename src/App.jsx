@@ -1,31 +1,29 @@
-
 import { Route, Routes } from 'react-router-dom'
-import './App.css'
-import Products from './Pages/Products'
+import Employees from './Pages/Employees'
 import View from './Pages/View'
-import Wishlist from './Pages/Wishlist'
-import Cart from './Pages/Cart'
-import PageNotFound from './Pages/PageNotFound'
+import Favourites from './Pages/Favourites'
+import Team from './Pages/Team'
+import AddEmployee from './Pages/AddEmployee'
 import Footer from './Components/Footer'
+import { ToastContainer } from 'react-toastify'
 
 
 function App() {
-  
-
   return (
-   
-    <>
-  
-      <Routes>
-        <Route path='/' element={<Products/>} />
-        <Route path='/products/:id' element={<View/>} />
-        <Route path='/wishlist' element={<Wishlist/>} />
-        <Route path='/cart' element={<Cart/>} />
-        <Route path='/*' element={<PageNotFound/>} />
-      </Routes>
-      <Footer/>
-        
-    </>
+    <div className="d-flex flex-column min-vh-100">
+      <ToastContainer/>
+      
+        <Routes>
+          <Route path="/" element={<Employees />} />
+          <Route path="/view/:id" element={<View />} />
+          <Route path="/favourites" element={<Favourites />} />
+          <Route path="/team" element={<Team />} />
+          <Route path="/add" element={<AddEmployee key="add" />} />
+          <Route path="/edit/:id" element={<AddEmployee key="edit" />} />
+        </Routes>
+      
+      <Footer />
+    </div>
   )
 }
 
